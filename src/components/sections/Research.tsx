@@ -39,14 +39,14 @@ export default function Research() {
               <ScrollReveal>
                 <button
                   onClick={() => setOpen(isOpen ? null : f.target)}
-                  className="bracket group flex w-full items-center justify-between gap-4 px-3 py-4 text-left transition-colors hover:bg-surface"
+                  className="bracket group flex w-full flex-col items-stretch gap-2 px-3 py-4 text-left transition-colors hover:bg-surface sm:flex-row sm:items-center sm:justify-between sm:gap-4"
                   aria-expanded={isOpen}
                 >
-                  <div className="flex items-center gap-4 min-w-0">
+                  <div className="flex items-center gap-4 min-w-0 sm:flex-1">
                     <span className="label text-muted shrink-0">
                       {String(idx + 1).padStart(2, "0")}
                     </span>
-                    <span className="heading text-fluid-base truncate">{f.target}</span>
+                    <span className="heading text-fluid-base min-w-0 flex-1 break-words sm:flex-none sm:truncate">{f.target}</span>
                     {f.platform && (
                       <span className="label hidden text-muted sm:inline">via {f.platform}</span>
                     )}
@@ -60,8 +60,8 @@ export default function Research() {
                       </a>
                     )}
                   </div>
-                  <div className="flex items-center gap-3 shrink-0">
-                    <ul className="flex flex-wrap justify-end gap-1.5">
+                  <div className="flex items-center justify-between gap-3 pl-9 sm:shrink-0 sm:justify-end sm:pl-0">
+                    <ul className="flex flex-wrap gap-1.5 sm:justify-end">
                       {chips.map((c) => (
                         <li key={c.level}>
                           <SeverityChip label={c.label} level={c.level} />
