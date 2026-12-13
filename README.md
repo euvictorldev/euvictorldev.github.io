@@ -2,7 +2,7 @@
 
 Portfolio of **Victor Lobato** (`pixo`) — full-stack developer and security researcher.
 
-Live at **https://euvictorldev.github.io/**
+Live at **https://pixo.nz/**
 
 ## Stack
 
