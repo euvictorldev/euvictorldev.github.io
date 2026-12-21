@@ -27,6 +27,8 @@ export function scramble(el: HTMLElement | null) {
   running.add(el);
 
   const total = final.length * 3;
+  // Short words still get time to be seen: at least ~1.2s overall.
+  const step = Math.max(40, Math.round(1200 / total));
   let frame = 0;
   const id = window.setInterval(() => {
     frame += 1;
@@ -39,7 +41,7 @@ export function scramble(el: HTMLElement | null) {
       el.classList.remove("scr-on");
       running.delete(el);
     }
-  }, 40);
+  }, step);
 }
 
 /** True once the element has entered the viewport (fires once). */
