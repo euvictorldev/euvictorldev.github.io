@@ -1,71 +1,158 @@
-import { certifications, books } from "@/data/profile";
-import SectionHeader from "../SectionHeader";
+import { useState } from "react";
+import { books, certifications, portswigger, tryhackme } from "@/data/profile";
+import { useLang } from "@/lib/i18n";
+import { scramble, useSeenOnce } from "@/lib/motion";
+import { SectionHead, Sub } from "../ui";
+
+function PortSwigger() {
+  const { t } = useLang();
+  const [ref, seen] = useSeenOnce<HTMLDivElement>(0.5);
+  const done = portswigger.tiers.reduce((n, x) => n + x.completed, 0);
+  const pct = Math.round((done / portswigger.totalLabs) * 100);
+  return (
+    <div ref={ref} className={seen ? "card ps go" : "card ps"}>
+      <div className="ps-top">
+        <span>PortSwigger Web Security Academy</span>
+        <span className="mono">{portswigger.completedDate}</span>
+      </div>
+      <div className="ps-lvl">
+        <b>{portswigger.level}</b>
+        <span>
+          {done}/{portswigger.totalLabs} {t.labs} · {pct}% · rank #{portswigger.rank}
+        </span>
+      </div>
+      {portswigger.tiers.map((x) => (
+        <div className="tier" key={x.name}>
+          <span>{x.name}</span>
+          <span className="tr" aria-hidden>
+            <i style={{ width: `${(x.completed / x.total) * 100}%` }} />
+          </span>
+          <span className="v">
+            {x.completed}/{x.total}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function TryHackMe() {
+  const { t } = useLang();
+  return (
+    <div className="card thm">
+      <div className="seal">
+        <svg viewBox="0 0 132 132" aria-hidden>
+          <g className="ring">
+            <circle cx="66" cy="66" r="62" fill="none" stroke="var(--ln2)" />
+            <circle cx="66" cy="66" r="62" fill="none" stroke="var(--pu)" strokeWidth="3" strokeDasharray="7.8 381.8" />
+            <circle cx="66" cy="66" r="54" fill="none" stroke="var(--ln2)" strokeDasharray="2 5" />
+          </g>
+        </svg>
+        <div>
+          <b>top {tryhackme.top}</b>
+          <small>TryHackMe</small>
+        </div>
+      </div>
+      <span className="mono thm-h">
+        {tryhackme.handle} · {tryhackme.rank}
+      </span>
+      <dl>
+        <dt>{t.globalRank}</dt>
+        <dd>#{tryhackme.globalRank.toLocaleString("en-US")}</dd>
+        <dt>{t.badges}</dt>
+        <dd>{tryhackme.badges}</dd>
+      </dl>
+    </div>
+  );
+}
+
+function Certificates() {
+  const { t } = useLang();
+  return (
+    <div className="certs">
+      {certifications.map((c) => {
+        const id = c.href?.match(/verificar\/([^/]+)/)?.[1];
+        const body = (
+          <>
+            <span className="is">{c.issuer}</span>
+            <h4>{c.name}</h4>
+            <div className="vf">
+              {c.href ? (
+                <>
+                  <span>
+                    id <code className="cert-id">{id ?? "↗"}</code>
+                  </span>
+                  <span>{t.verify}</span>
+                </>
+              ) : (
+                <span>{c.note ?? t.diploma}</span>
+              )}
+            </div>
+          </>
+        );
+        if (!c.href) return <div key={c.name} className="cert">{body}</div>;
+        const hit = (e: { currentTarget: HTMLElement }) =>
+          scramble(e.currentTarget.querySelector<HTMLElement>(".cert-id"));
+        return (
+          <a key={c.name} className="cert" href={c.href} target="_blank" rel="noopener noreferrer" onMouseEnter={hit} onFocus={hit}>
+            {body}
+          </a>
+        );
+      })}
+    </div>
+  );
+}
+
+function Shelf() {
+  const { t } = useLang();
+  const [cur, setCur] = useState(0);
+  const b = books[cur];
+  return (
+    <div className="bk">
+      <div className="shelf">
+        {books.map((x, i) => (
+          <button
+            key={x.short}
+            type="button"
+            className={i === cur ? "book on" : "book"}
+            aria-label={x.title}
+            aria-pressed={i === cur}
+            onMouseEnter={() => setCur(i)}
+            onFocus={() => setCur(i)}
+            onClick={() => setCur(i)}
+          >
+            <span className="sp">{x.short}</span>
+            <span className="st">{x.status ? t.read : ""}</span>
+          </button>
+        ))}
+      </div>
+      <p className="bkinfo" aria-live="polite">
+        <b>{b.title}</b>
+        {b.short}
+        {b.status ? ` · ${t.read}` : ""}
+      </p>
+    </div>
+  );
+}
 
 export default function Credentials() {
+  const { t } = useLang();
   return (
-    <section id="credentials" className="shell section-pad cv-auto">
-      <SectionHeader index="02" title="Certifications & Books" />
+    <section className="sec" id="creds">
+      <div className="wrap">
+        <SectionHead path={t.pathCreds} title={t.hCreds} />
 
-      <div className="grid gap-x-10 gap-y-8 md:grid-cols-2">
-        <div>
-          <p className="label mb-3 text-primary">Certifications</p>
-          <ul className="border-t border-line">
-            {certifications.map((c) => {
-              const body = (
-                <>
-                  <p className="flex items-center gap-1.5 text-fluid-base text-fg">
-                    {c.name}
-                    {c.href && (
-                      <span
-                        aria-hidden
-                        className="text-muted transition-colors group-hover:text-primary"
-                      >
-                        ↗
-                      </span>
-                    )}
-                  </p>
-                  <p className="label mt-1 normal-case tracking-normal">
-                    {c.issuer}
-                    {c.note ? ` · ${c.note}` : ""}
-                  </p>
-                </>
-              );
-              return (
-                <li key={c.name} className="border-b border-line">
-                  {c.href ? (
-                    <a
-                      href={c.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="bracket group block px-3 py-4 transition-colors hover:bg-surface"
-                    >
-                      {body}
-                    </a>
-                  ) : (
-                    <div className="px-3 py-4">{body}</div>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
+        <Sub label={t.practice} count={2} />
+        <div className="prac">
+          <PortSwigger />
+          <TryHackMe />
         </div>
 
-        <div>
-          <p className="label mb-3 text-primary">Books</p>
-          <ul className="border-t border-line">
-            {books.map((b) => (
-              <li key={b.short} className="border-b border-line px-3 py-4">
-                <p className="flex items-baseline justify-between gap-3">
-                  <span className="text-fluid-base">
-                    <span className="text-primary">{b.short}</span>
-                    <span className="text-muted"> — {b.title}</span>
-                  </span>
-                  {b.status && <span className="label whitespace-nowrap">{b.status}</span>}
-                </p>
-              </li>
-            ))}
-          </ul>
-        </div>
+        <Sub label={t.certs} count={certifications.length} />
+        <Certificates />
+
+        <Sub label={t.shelf} count={books.length} />
+        <Shelf />
       </div>
     </section>
   );

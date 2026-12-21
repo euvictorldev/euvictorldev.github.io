@@ -1,33 +1,68 @@
+import { useState } from "react";
 import { stack } from "@/data/profile";
-import SectionHeader from "../SectionHeader";
+import { projects } from "@/data/projects";
+import { useLang } from "@/lib/i18n";
+import { SectionHead } from "../ui";
+
+/** "Electron.js" and "Electron" are the same tool. */
+const norm = (s: string) => s.toLowerCase().replace(/\.js$/, "").replace(/\s+/g, "");
+const usedIn = (tech: string) => projects.filter((p) => p.stack.some((s) => norm(s) === norm(tech)));
 
 export default function Stack() {
-  return (
-    <section id="stack" className="shell section-pad cv-auto">
-      <SectionHeader index="05" title="Stack" />
+  const { t } = useLang();
+  const [cur, setCur] = useState<string | null>(null);
+  const used = cur ? usedIn(cur) : [];
 
-      <dl className="border-t border-line">
-        {stack.map((group) => (
-          <div
-            key={group.group}
-            className="grid gap-1.5 border-b border-line py-2.5 md:grid-cols-[96px_1fr] md:items-center md:gap-4"
-          >
-            <dt className="label text-primary">{group.group}</dt>
-            <dd>
-              <ul className="flex flex-wrap gap-1.5">
-                {group.items.map((item) => (
-                  <li
-                    key={item}
-                    className="border border-line px-2 py-0.5 text-fluid-xs text-muted transition-colors hover:border-primary hover:text-fg"
-                  >
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </dd>
-          </div>
-        ))}
-      </dl>
+  return (
+    <section className="sec" id="stack">
+      <div className="wrap">
+        <SectionHead path={t.pathStack} title="Stack" lede={t.ledeStack} />
+
+        <div className="stk">
+          {stack.map((g) => (
+            <div className="sg" key={g.group}>
+              <span>{g.group}</span>
+              <div className="tg">
+                {g.items.map((x) =>
+                  usedIn(x).length ? (
+                    <button
+                      key={x}
+                      type="button"
+                      className={cur === x ? "tgi on" : "tgi"}
+                      aria-pressed={cur === x}
+                      onMouseEnter={() => setCur(x)}
+                      onFocus={() => setCur(x)}
+                      onClick={() => setCur(x)}
+                    >
+                      {x}
+                    </button>
+                  ) : (
+                    <span key={x} className="tgi">
+                      {x}
+                    </span>
+                  ),
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <p className="used" aria-live="polite">
+          {cur ? (
+            <>
+              <b>{cur}</b> {t.usedIn}:{" "}
+              {used.map((p, i) => (
+                <span key={p.id}>
+                  {i > 0 && ", "}
+                  <a href={`#p-${p.id}`}>{p.name}</a>
+                </span>
+              ))}
+            </>
+          ) : (
+            t.stackHint
+          )}
+        </p>
+      </div>
     </section>
   );
 }

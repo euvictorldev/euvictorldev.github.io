@@ -1,17 +1,17 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>pixo — security research &amp; engineering</title>
   <meta name="description"
-    content="pixo (Victor Lobato) — full-stack developer and security researcher. TryHackMe Top 1% global. Critical findings on NASA, Steam, Discord and Blitz.gg." />
+    content="pixo (Victor Lobato) — full-stack developer and security researcher. Reports accepted by NASA, Steam, Shopify and blitz.gg; PortSwigger Web Security Academy Expert." />
   <meta name="author" content="pixo" />
 
   <meta property="og:title" content="pixo — security research &amp; engineering" />
   <meta property="og:description"
-    content="Full-stack developer and security researcher. TryHackMe Top 1% global. Critical findings on NASA, Steam, Discord and Blitz.gg." />
+    content="Full-stack developer and security researcher. Reports accepted by NASA, Steam, Shopify and blitz.gg." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://pixo.nz/" />
 
@@ -21,11 +21,18 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap"
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
     rel="stylesheet" />
+  <script>
+    // Apply the saved theme before first paint (dark by default).
+    try {
+      var t = localStorage.getItem("pixo-theme");
+      if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
 
   <link rel="canonical" href="https://pixo.nz/" />
-  <meta name="theme-color" content="#08070B" />
+  <meta name="theme-color" content="#09080d" />
   <meta name="robots" content="index, follow" />
 </head>
 

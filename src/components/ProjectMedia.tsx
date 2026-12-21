@@ -1,19 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { Media } from "@/data/projects";
-import { cn } from "@/lib/utils";
 
-/** Browser chrome — three squares, never circles. */
-function Chrome() {
-  return (
-    <div className="flex items-center gap-1.5 border-b border-line bg-graphite px-3 py-2">
-      <span className="h-2 w-2 bg-line" />
-      <span className="h-2 w-2 bg-line" />
-      <span className="h-2 w-2 bg-line" />
-    </div>
-  );
-}
-
-export default function ProjectMedia({ media, name }: { media: Media; name: string }) {
+/** Shows project media as-is: no filters, videos autoplay muted once on screen. */
+export default function ProjectMedia({ media, name, label }: { media: Media; name: string; label: string }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [visible, setVisible] = useState(false);
 
@@ -23,7 +12,7 @@ export default function ProjectMedia({ media, name }: { media: Media; name: stri
     if (!el) return;
     const io = new IntersectionObserver(
       ([entry]) => {
-        setVisible(entry.isIntersecting);
+        setVisible((v) => v || entry.isIntersecting);
         if (entry.isIntersecting) void el.play().catch(() => undefined);
         else el.pause();
       },
@@ -33,20 +22,17 @@ export default function ProjectMedia({ media, name }: { media: Media; name: stri
     return () => io.disconnect();
   }, []);
 
-  const isMobileFrame = media.frame === "mobile";
+  // Sources appear after the first intersection; make the element pick them up.
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !visible) return;
+    el.load();
+    void el.play().catch(() => undefined);
+  }, [visible]);
 
   const inner =
     media.kind === "image" ? (
-      <img
-        src={media.src}
-        alt={name}
-        loading="lazy"
-        decoding="async"
-        className={cn(
-          "w-full object-cover",
-          media.aspect === "portrait" ? "aspect-[392/555]" : "",
-        )}
-      />
+      <img src={media.src} alt={name} loading="lazy" decoding="async" />
     ) : (
       <video
         ref={ref}
@@ -54,8 +40,9 @@ export default function ProjectMedia({ media, name }: { media: Media; name: stri
         muted
         loop
         playsInline
+        autoPlay
         preload="none"
-        className="w-full object-cover"
+        aria-label={name}
         style={media.zoom ? { transform: `scale(${media.zoom})` } : undefined}
       >
         {visible && <source src={media.webm} type="video/webm" />}
@@ -63,15 +50,20 @@ export default function ProjectMedia({ media, name }: { media: Media; name: stri
       </video>
     );
 
-  return (
-    <div
-      className={cn(
-        "overflow-hidden border border-line bg-surface",
-        isMobileFrame ? "mx-auto max-w-[240px]" : "w-full",
-      )}
-    >
-      {media.frame === "browser" && <Chrome />}
-      <div className="overflow-hidden">{inner}</div>
-    </div>
-  );
+  if (media.frame === "browser") {
+    return (
+      <div className="frame">
+        <div className="chrome" aria-hidden>
+          <i />
+          <i />
+          <i />
+          <span>{label}</span>
+        </div>
+        <div className="frame-in">{inner}</div>
+      </div>
+    );
+  }
+
+  const portrait = media.kind === "image" && media.aspect === "portrait";
+  return <div className={portrait ? "frame portrait" : "frame art"}>{inner}</div>;
 }

@@ -1,86 +1,142 @@
-import { useEffect, useState } from "react";
-import { profile, links } from "@/data/profile";
+import { useEffect, useRef, useState } from "react";
+import { profile } from "@/data/profile";
+import { UNDISCLOSED } from "@/data/exploits";
+import { useLang } from "@/lib/i18n";
+import { countBy, reports, sevClass } from "@/lib/vulns";
+import { prefersReducedMotion, scramble } from "@/lib/motion";
 
-const PROMPT = "pixo@root:~$ whoami";
+const CYCLE_MS = 4500;
+const shown = reports.filter((r) => r.label !== UNDISCLOSED);
 
-function useTypewriter(text: string, speed = 55) {
-  const [out, setOut] = useState("");
+function Title({ label, highlight }: { label: string; highlight?: string }) {
+  const i = highlight ? label.indexOf(highlight) : -1;
+  if (i < 0) return <>{label}</>;
+  return (
+    <>
+      {label.slice(0, i)}
+      <mark className="lit">{highlight}</mark>
+      {label.slice(i + highlight!.length)}
+    </>
+  );
+}
+
+function ReportCard() {
+  const { t } = useLang();
+  const [i, setI] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const target = useRef<HTMLElement>(null);
+  const reduced = prefersReducedMotion();
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setOut(text);
-      return;
-    }
-    let i = 0;
-    const id = window.setInterval(() => {
-      i += 1;
-      setOut(text.slice(0, i));
-      if (i >= text.length) window.clearInterval(id);
-    }, speed);
-    return () => window.clearInterval(id);
-  }, [text, speed]);
+    if (paused || reduced) return;
+    const id = window.setTimeout(() => setI((n) => (n + 1) % shown.length), CYCLE_MS);
+    return () => window.clearTimeout(id);
+  }, [i, paused, reduced]);
 
-  return out;
+  useEffect(() => {
+    const el = target.current;
+    if (el) delete el.dataset.text;
+    scramble(el);
+  }, [i]);
+
+  const r = shown[i];
+
+  return (
+    <div className="stackc">
+      <article
+        className="rep"
+        aria-roledescription="carousel"
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+        onFocus={() => setPaused(true)}
+        onBlur={() => setPaused(false)}
+      >
+        <div className="rep-bar">
+          <span>
+            {t.report} {String(i + 1).padStart(2, "0")}/{shown.length}
+          </span>
+          <span className={`chip ${sevClass(r.severity)}`}>{t.sev[r.severity]}</span>
+        </div>
+        <div className="rep-body" aria-live="polite">
+          <div key={r.id} className="fade rep-inner">
+            <dl className="kv">
+              <dt>target</dt>
+              <dd>
+                <b ref={target}>{r.finding.target}</b>
+              </dd>
+              <dt>{t.via}</dt>
+              <dd>{r.finding.platform ?? t.coordinated}</dd>
+              <dt>status</dt>
+              <dd>{t.res[r.resolution]}</dd>
+            </dl>
+            <p className="rep-ttl">
+              <Title label={r.label} highlight={r.highlight} />
+            </p>
+          </div>
+        </div>
+        <div className="rep-ft">
+          <div className="dots">
+            {shown.map((x, n) => (
+              <button
+                key={x.id}
+                type="button"
+                aria-label={`${n + 1}: ${x.finding.target}`}
+                aria-current={n === i}
+                onClick={() => setI(n)}
+              >
+                <i />
+              </button>
+            ))}
+          </div>
+          {!reduced && <span key={`${i}-${paused}`} className={paused ? "prog" : "prog run"} />}
+        </div>
+      </article>
+    </div>
+  );
 }
 
 export default function Hero() {
-  const typed = useTypewriter(PROMPT);
-  const done = typed.length === PROMPT.length;
-
+  const { lang, t } = useLang();
   return (
-    <section id="top" className="shell relative flex min-h-[66vh] flex-col justify-center py-16">
-      <div className="max-w-3xl">
-        <p className="text-fluid-sm text-muted" aria-label={PROMPT}>
-          <span aria-hidden>{typed}</span>
-          <span aria-hidden className="caret text-primary">
-            █
-          </span>
-        </p>
-
-        <h1 className="heading mt-6 text-fluid-5xl">
-          {profile.handle}
-          <span className="text-primary">.</span>
-        </h1>
-
-        <p
-          className="mt-4 text-fluid-lg text-fg transition-opacity duration-500"
-          style={{ opacity: done ? 1 : 0 }}
-        >
-          {profile.name} — {profile.title}
-        </p>
-
-        <p className="mt-4 max-w-xl text-fluid-sm leading-relaxed text-muted">
-          {profile.bio}
-        </p>
-
-        <ul className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2">
-          {links.map((l) => (
-            <li key={l.label}>
-              <a
-                href={l.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group inline-flex items-center gap-1 text-fluid-sm uppercase tracking-[0.14em] text-muted transition-colors hover:text-primary"
-              >
-                {l.label}
-                <span
-                  aria-hidden
-                  className="inline-block text-primary/60 transition-all duration-200 ease-out group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-primary motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 motion-reduce:group-hover:translate-y-0"
-                >
-                  ↗
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
+    <section className="hero" id="top">
+      <div className="wrap hero-in">
+        <div>
+          <div className="who">
+            <span className="dot" aria-hidden />
+            <span>
+              @{profile.handle} · {t.available}
+            </span>
+          </div>
+          <h1 className="h1">{profile.name}</h1>
+          <p className="role">{profile.title}</p>
+          <p className="tagline">{profile.tagline[lang]}</p>
+          <div className="cta">
+            <a className="btn pri" href="#vulns">
+              {t.ctaVulns}
+              <span className="ar" aria-hidden>
+                →
+              </span>
+            </a>
+            <a className="btn sec" href="#find">
+              {t.ctaFind}
+              <span className="ar" aria-hidden>
+                →
+              </span>
+            </a>
+          </div>
+          <div className="hstats">
+            <div>
+              <b>{reports.length}</b>
+              {t.reports}
+            </div>
+            <div>
+              <b>{countBy("CRITICAL")}</b>
+              {t.critical}
+            </div>
+          </div>
+        </div>
+        <ReportCard />
       </div>
-
-      <a
-        href="#research"
-        className="label mt-10 inline-flex w-fit items-center gap-2 transition-colors hover:text-primary"
-      >
-        <span aria-hidden>↓</span> scroll
-      </a>
     </section>
   );
 }

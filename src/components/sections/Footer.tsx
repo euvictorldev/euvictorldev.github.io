@@ -1,14 +1,22 @@
+import { links, profile } from "@/data/profile";
+import { useLang } from "@/lib/i18n";
+
 export default function Footer() {
+  const { t } = useLang();
   return (
-    <footer className="border-t border-line">
-      <div className="shell flex flex-wrap items-center justify-between gap-3 py-6">
-        <span className="label">
-          © {new Date().getFullYear()} pixo — victor lobato
+    <footer className="foot">
+      <div className="wrap foot-in">
+        <span className="mono">
+          {profile.handle}_ · {profile.name} · {new Date().getFullYear()}
         </span>
-        <a href="/methodology/" className="label transition-colors hover:text-primary">
-          security notes ↗
-        </a>
-        <span className="label">built to be broken into</span>
+        <div>
+          {links.map((l) => (
+            <a key={l.label} href={l.href} target="_blank" rel="noopener noreferrer">
+              {l.label}
+            </a>
+          ))}
+          <a href="#top">{t.backToTop}</a>
+        </div>
       </div>
     </footer>
   );
