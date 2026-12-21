@@ -1,3 +1,4 @@
+import Backdrop from "../Backdrop";
 import { useState } from "react";
 import { findings, UNDISCLOSED } from "@/data/exploits";
 import { useLang } from "@/lib/i18n";
@@ -46,6 +47,7 @@ export default function Vulnerabilities() {
 
   return (
     <section className="sec" id="vulns">
+      <Backdrop kind="reticle" />
       <div className="wrap">
         <SectionHead path={t.pathVulns} title={t.hVulns} extra={`${reports.length} reports`} lede={t.ledeVulns} />
 

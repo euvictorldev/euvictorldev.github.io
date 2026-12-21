@@ -1,3 +1,4 @@
+import Backdrop from "../Backdrop";
 import { useState } from "react";
 import { books, certifications, portswigger, tryhackme } from "@/data/profile";
 import { useLang } from "@/lib/i18n";
@@ -139,6 +140,7 @@ export default function Credentials() {
   const { t } = useLang();
   return (
     <section className="sec" id="creds">
+      <Backdrop kind="seal" />
       <div className="wrap">
         <SectionHead path={t.pathCreds} title={t.hCreds} />
 

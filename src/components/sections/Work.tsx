@@ -1,3 +1,4 @@
+import Backdrop from "../Backdrop";
 import { useEffect, useRef, useState } from "react";
 import { byTier, type Project } from "@/data/projects";
 import { formatPeriod, useLang } from "@/lib/i18n";
@@ -132,6 +133,7 @@ export default function Work() {
   const { t } = useLang();
   return (
     <section className="sec" id="work">
+      <Backdrop kind="blueprint" />
       <div className="wrap">
         <SectionHead path={t.pathWork} title={t.hWork} extra={String(total)} />
 

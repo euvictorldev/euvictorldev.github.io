@@ -1,3 +1,4 @@
+import Backdrop from "../Backdrop";
 import { useState } from "react";
 import { stack } from "@/data/profile";
 import { projects } from "@/data/projects";
@@ -15,6 +16,7 @@ export default function Stack() {
 
   return (
     <section className="sec" id="stack">
+      <Backdrop kind="layers" />
       <div className="wrap">
         <SectionHead path={t.pathStack} title="Stack" lede={t.ledeStack} />
 

@@ -15,16 +15,15 @@ export function SectionHead({
   extra?: string;
   lede?: string;
 }) {
-  const [ref, seen] = useSeenOnce<HTMLSpanElement>(0.8);
+  const [ref, seen] = useSeenOnce<HTMLDivElement>(0.8);
   return (
     <>
-      <div className="req">
+      {/* The tab sticks out of the section's top edge, in the section's own colour. */}
+      <div ref={ref} className={seen ? "tab lit" : "tab"}>
         <span className="req-m">GET</span>
         <span>{path}</span>
-        <span ref={ref} className={seen ? "req-st hit" : "req-st"}>
-          200
-        </span>
-        {extra && <span>· {extra}</span>}
+        <span className="req-st">200</span>
+        {extra && <span className="tab-x">· {extra}</span>}
       </div>
       <h2 className="h2">{title}</h2>
       {lede && <p className="lede">{lede}</p>}

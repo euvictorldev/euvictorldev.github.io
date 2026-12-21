@@ -1,3 +1,4 @@
+import Backdrop from "../Backdrop";
 import { useEffect, useRef, useState } from "react";
 import { methodologies, type Methodology as M } from "@/data/methodology";
 import { useLang } from "@/lib/i18n";
@@ -53,6 +54,7 @@ export default function Methodology() {
   const { t } = useLang();
   return (
     <section className="sec" id="meth">
+      <Backdrop kind="path" />
       <div className="wrap">
         <SectionHead path={t.pathMeth} title={t.hMeth} />
         {methodologies.map((m) => (

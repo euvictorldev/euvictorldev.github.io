@@ -1,3 +1,4 @@
+import Backdrop from "../Backdrop";
 import { links, platforms } from "@/data/profile";
 import { useLang } from "@/lib/i18n";
 import { bySeverity, reportsOn, sevClass } from "@/lib/vulns";
@@ -17,6 +18,7 @@ export default function FindMe() {
 
   return (
     <section className="sec" id="find">
+      <Backdrop kind="graph" />
       <div className="wrap">
         <SectionHead path={t.pathFind} title={t.hFind} />
 
