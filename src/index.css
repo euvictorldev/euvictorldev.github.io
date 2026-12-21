@@ -279,7 +279,15 @@ section.sec { padding-block: clamp(56px, 8vw, 104px); border-bottom: 1px solid v
 .frame-in { overflow: hidden; }
 .frame img, .frame video { width: 100%; display: block; }
 .frame.portrait { max-width: 330px; margin-inline: auto; border: 0; background: none; }
-.frame.art { max-width: 440px; margin-inline: auto; }
+.frame.art { max-width: 280px; margin-inline: auto; }
+
+/* scramble: the real text keeps the layout, the glyphs run on a layer above it */
+.scr-on { position: relative; -webkit-text-fill-color: transparent; }
+.scr-layer {
+  position: absolute; left: 0; top: 0; width: 100%; height: 100%;
+  overflow: hidden; pointer-events: none;
+  -webkit-text-fill-color: currentColor;
+}
 .per { font: 13px var(--mono); color: var(--mu); }
 .rl { color: var(--mu); font-size: 15px; margin: 0; }
 .pj .sm { margin: 14px 0 0; font-size: 17px; }

@@ -4,29 +4,42 @@ export const prefersReducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const GLYPHS = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789#$%&@";
-const timers = new WeakMap<HTMLElement, number>();
+const running = new WeakSet<HTMLElement>();
 
 /**
  * Scrambles an element's text and resolves it left to right.
- * Reads the final text from data-text so repeated runs never lock in garbage.
+ *
+ * The real text never changes: it stays in place (invisible) and holds the
+ * layout, while the scrambled glyphs are drawn on a layer on top. So the
+ * element keeps its exact size and nothing around it moves. A run that is
+ * already going is not restarted.
  */
 export function scramble(el: HTMLElement | null) {
-  if (!el || prefersReducedMotion()) return;
-  const final = el.dataset.text ?? el.textContent ?? "";
-  el.dataset.text = final;
-  window.clearInterval(timers.get(el));
+  if (!el || running.has(el) || prefersReducedMotion()) return;
+  const final = el.textContent ?? "";
+  if (!final.trim()) return;
+
+  const layer = document.createElement("span");
+  layer.className = "scr-layer";
+  layer.setAttribute("aria-hidden", "true");
+  el.classList.add("scr-on");
+  el.appendChild(layer);
+  running.add(el);
+
+  const total = final.length * 2;
   let frame = 0;
   const id = window.setInterval(() => {
     frame += 1;
-    el.textContent = [...final]
+    layer.textContent = [...final]
       .map((c, i) => (c === " " || i < frame / 2 ? c : GLYPHS[Math.floor(Math.random() * GLYPHS.length)]))
       .join("");
-    if (frame >= final.length * 2) {
+    if (frame >= total || !el.isConnected) {
       window.clearInterval(id);
-      el.textContent = final;
+      layer.remove();
+      el.classList.remove("scr-on");
+      running.delete(el);
     }
-  }, 26);
-  timers.set(el, id);
+  }, 30);
 }
 
 /** True once the element has entered the viewport (fires once). */

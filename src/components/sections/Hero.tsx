@@ -34,9 +34,7 @@ function ReportCard() {
   }, [i, paused, reduced]);
 
   useEffect(() => {
-    const el = target.current;
-    if (el) delete el.dataset.text;
-    scramble(el);
+    scramble(target.current);
   }, [i]);
 
   const r = shown[i];
