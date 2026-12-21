@@ -26,12 +26,12 @@ export function scramble(el: HTMLElement | null) {
   el.appendChild(layer);
   running.add(el);
 
-  const total = final.length * 2;
+  const total = final.length * 3;
   let frame = 0;
   const id = window.setInterval(() => {
     frame += 1;
     layer.textContent = [...final]
-      .map((c, i) => (c === " " || i < frame / 2 ? c : GLYPHS[Math.floor(Math.random() * GLYPHS.length)]))
+      .map((c, i) => (c === " " || i < frame / 3 ? c : GLYPHS[Math.floor(Math.random() * GLYPHS.length)]))
       .join("");
     if (frame >= total || !el.isConnected) {
       window.clearInterval(id);
@@ -39,7 +39,7 @@ export function scramble(el: HTMLElement | null) {
       el.classList.remove("scr-on");
       running.delete(el);
     }
-  }, 30);
+  }, 40);
 }
 
 /** True once the element has entered the viewport (fires once). */

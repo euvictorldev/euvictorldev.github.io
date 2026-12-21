@@ -5,7 +5,7 @@ import { useLang } from "@/lib/i18n";
 import { countBy, reports, sevClass } from "@/lib/vulns";
 import { prefersReducedMotion, scramble } from "@/lib/motion";
 
-const CYCLE_MS = 4500;
+const CYCLE_MS = 7000;
 const shown = reports.filter((r) => r.label !== UNDISCLOSED);
 
 function Title({ label, highlight }: { label: string; highlight?: string }) {
