@@ -1,8 +1,8 @@
 import Backdrop from "../Backdrop";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { byTier, type Project } from "@/data/projects";
 import { formatPeriod, useLang } from "@/lib/i18n";
-import { scramble } from "@/lib/motion";
+import { scramble, scrambleHold } from "@/lib/motion";
 import ProjectMedia from "../ProjectMedia";
 import { SectionHead, Sub, Tags } from "../ui";
 
@@ -41,18 +41,23 @@ function Showcase({ p, flip }: { p: Project; flip: boolean }) {
   const name = useRef<HTMLHeadingElement>(null);
   const card = useRef<HTMLElement>(null);
 
-  // Names flagged in the data resolve from scrambled glyphs on first view.
+  // Names flagged in the data start as scrambled glyphs (set before the
+  // first paint) and resolve once the name itself is on screen.
+  useLayoutEffect(() => {
+    if (p.scramble) scrambleHold(name.current);
+  }, [p.scramble]);
+
   useEffect(() => {
-    const el = card.current;
+    const el = name.current;
     if (!p.scramble || !el) return;
     const io = new IntersectionObserver(
       ([e]) => {
         if (e.isIntersecting) {
-          scramble(name.current);
+          scramble(el);
           io.disconnect();
         }
       },
-      { threshold: 0.5 },
+      { threshold: 1, rootMargin: "0px 0px -12% 0px" },
     );
     io.observe(el);
     return () => io.disconnect();

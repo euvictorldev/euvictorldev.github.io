@@ -5,6 +5,32 @@ export const prefersReducedMotion = () =>
 
 const GLYPHS = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789#$%&@";
 const running = new WeakSet<HTMLElement>();
+const held = new WeakMap<HTMLElement, { layer: HTMLSpanElement; final: string }>();
+
+const noise = (text: string) =>
+  [...text].map((c) => (c === " " ? c : GLYPHS[Math.floor(Math.random() * GLYPHS.length)])).join("");
+
+function makeLayer(el: HTMLElement) {
+  const layer = document.createElement("span");
+  layer.className = "scr-layer";
+  layer.setAttribute("aria-hidden", "true");
+  el.classList.add("scr-on");
+  el.appendChild(layer);
+  return layer;
+}
+
+/**
+ * Shows an element already scrambled (still glyphs) until scramble() is
+ * called on it, so the real word is never seen before the effect runs.
+ */
+export function scrambleHold(el: HTMLElement | null) {
+  if (!el || held.has(el) || running.has(el) || prefersReducedMotion()) return;
+  const final = el.textContent ?? "";
+  if (!final.trim()) return;
+  const layer = makeLayer(el);
+  layer.textContent = noise(final);
+  held.set(el, { layer, final });
+}
 
 /**
  * Scrambles an element's text and resolves it left to right.
@@ -16,14 +42,12 @@ const running = new WeakSet<HTMLElement>();
  */
 export function scramble(el: HTMLElement | null) {
   if (!el || running.has(el) || prefersReducedMotion()) return;
-  const final = el.textContent ?? "";
+  const h = held.get(el);
+  held.delete(el);
+  const final = h ? h.final : el.textContent ?? "";
   if (!final.trim()) return;
 
-  const layer = document.createElement("span");
-  layer.className = "scr-layer";
-  layer.setAttribute("aria-hidden", "true");
-  el.classList.add("scr-on");
-  el.appendChild(layer);
+  const layer = h ? h.layer : makeLayer(el);
   running.add(el);
 
   const total = final.length * 3;

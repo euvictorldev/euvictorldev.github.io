@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { profile } from "@/data/profile";
 import { UNDISCLOSED } from "@/data/exploits";
 import { useLang } from "@/lib/i18n";
@@ -33,7 +33,8 @@ function ReportCard() {
     return () => window.clearTimeout(id);
   }, [i, paused, reduced]);
 
-  useEffect(() => {
+  // Before paint, so the new target never shows unscrambled for a frame.
+  useLayoutEffect(() => {
     scramble(target.current);
   }, [i]);
 
