@@ -3,6 +3,7 @@ import { useState } from "react";
 import { stack } from "@/data/profile";
 import { projects } from "@/data/projects";
 import { useLang } from "@/lib/i18n";
+import { useCanHover } from "@/lib/motion";
 import { SectionHead } from "../ui";
 
 /** "Electron.js" and "Electron" are the same tool. */
@@ -11,6 +12,7 @@ const usedIn = (tech: string) => projects.filter((p) => p.stack.some((s) => norm
 
 export default function Stack() {
   const { t } = useLang();
+  const canHover = useCanHover();
   const [cur, setCur] = useState<string | null>(null);
   const used = cur ? usedIn(cur) : [];
 
@@ -18,7 +20,7 @@ export default function Stack() {
     <section className="sec" id="stack">
       <Backdrop kind="layers" />
       <div className="wrap">
-        <SectionHead path={t.pathStack} title="Stack" lede={t.ledeStack} />
+        <SectionHead path={t.pathStack} title="Stack" lede={canHover ? t.ledeStack : t.ledeStackTouch} />
 
         <div className="stk">
           {stack.map((g) => (

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLang } from "@/lib/i18n";
 
 const SECTIONS = ["vulns", "find", "work", "creds", "stack", "meth"] as const;
@@ -18,6 +18,7 @@ export default function Header() {
   const { lang, setLang, t } = useLang();
   const [hidden, setHidden] = useState(false);
   const [active, setActive] = useState<string | null>(null);
+  const strip = useRef<HTMLElement>(null);
 
   const labels = [t.navVulns, t.navFind, t.navWork, t.navCreds, t.navStack, t.navMeth];
 
@@ -46,6 +47,21 @@ export default function Header() {
     return () => io.disconnect();
   }, []);
 
+  // On the mobile strip, keep the current section in view.
+  useEffect(() => {
+    const bar = strip.current;
+    const link = bar?.querySelector<HTMLElement>("a.on");
+    if (!bar || !link || bar.offsetParent === null) return;
+    const left = link.offsetLeft - (bar.clientWidth - link.offsetWidth) / 2;
+    bar.scrollTo({ left, behavior: "smooth" });
+  }, [active]);
+
+  const links = SECTIONS.map((id, i) => (
+    <a key={id} href={`#${id}`} className={active === id ? "on" : undefined} aria-current={active === id ? "true" : undefined}>
+      {labels[i]}
+    </a>
+  ));
+
   return (
     <header className={hidden ? "top hide" : "top"}>
       <div className="wrap top-in">
@@ -54,11 +70,7 @@ export default function Header() {
         </a>
 
         <nav className="nav" aria-label="Main">
-          {SECTIONS.map((id, i) => (
-            <a key={id} href={`#${id}`} className={active === id ? "on" : undefined}>
-              {labels[i]}
-            </a>
-          ))}
+          {links}
         </nav>
 
         <div className="ctl">
@@ -76,6 +88,9 @@ export default function Header() {
           </button>
         </div>
       </div>
+      <nav className="nav-m" aria-label="Main" ref={strip}>
+        <div className="wrap nav-m-in">{links}</div>
+      </nav>
     </header>
   );
 }

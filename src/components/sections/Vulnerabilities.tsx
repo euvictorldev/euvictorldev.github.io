@@ -2,6 +2,7 @@ import Backdrop from "../Backdrop";
 import { useState } from "react";
 import { findings, UNDISCLOSED } from "@/data/exploits";
 import { useLang } from "@/lib/i18n";
+import { useCanHover } from "@/lib/motion";
 import { bySeverity, countBy, reports, sevClass, SEVERITIES, type Report } from "@/lib/vulns";
 import { Chip, SectionHead } from "../ui";
 
@@ -13,6 +14,7 @@ export default function Vulnerabilities() {
   const [focus, setFocus] = useState<Focus>(null);
   const [open, setOpen] = useState<Set<number>>(new Set());
   const [tip, setTip] = useState<Report | null>(null);
+  const canHover = useCanHover();
 
   const channels = [
     { name: "HackerOne", rows: reports.filter((r) => r.finding.platform === "HackerOne") },
@@ -111,7 +113,7 @@ export default function Vulnerabilities() {
                 <b>{tip.finding.target}</b> · {t.sev[tip.severity]} · {label(tip)}
               </>
             ) : (
-              t.vizHint
+              canHover ? t.vizHint : t.vizHintTouch
             )}
           </p>
         </div>

@@ -63,3 +63,16 @@ export function useSeenOnce<T extends Element>(threshold = 0.5) {
   }, [seen, threshold]);
   return [ref, seen] as const;
 }
+
+/** True when the main pointer can hover (a mouse); false on touch screens. */
+export function useCanHover() {
+  const q = "(hover: hover) and (pointer: fine)";
+  const [can, setCan] = useState(() => typeof window === "undefined" || window.matchMedia(q).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(q);
+    const on = () => setCan(mq.matches);
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  return can;
+}
