@@ -432,10 +432,10 @@ a.cert:hover .vf span:last-child { color: var(--pu); }
 
 .bk { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 28px; align-items: end; }
 .shelf { display: flex; align-items: flex-end; gap: 10px; padding: 0 12px; border-bottom: 6px solid var(--ln2); min-height: 230px; }
-.book { width: 62px; height: 200px; border: 1px solid var(--ln2); background: var(--sf); display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 12px 0; position: relative; transition: transform .25s, border-color .25s; }
+.book { width: 62px; height: 200px; border: 1px solid var(--ln2); background: var(--sf); display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 26px 0 12px; position: relative; transition: transform .25s, border-color .25s; }
 .book:nth-child(2) { height: 186px; }
 .book:nth-child(3) { height: 212px; width: 70px; }
-.book::before { content: ""; position: absolute; top: 22px; left: 8px; right: 8px; height: 2px; background: var(--pu); opacity: .6; }
+.book::before { content: ""; position: absolute; top: 12px; left: 8px; right: 8px; height: 2px; background: var(--pu); opacity: .6; }
 .book .sp { writing-mode: vertical-rl; transform: rotate(180deg); font: 600 15px var(--mono); letter-spacing: .04em; }
 .book .st { font: 11px var(--mono); color: var(--mu); writing-mode: vertical-rl; transform: rotate(180deg); }
 .book:hover, .book.on { transform: translateY(-16px); border-color: var(--pu); }
