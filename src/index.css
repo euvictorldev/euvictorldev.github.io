@@ -522,11 +522,12 @@ button.tgi:hover, button.tgi.on { border-color: var(--pu); background: var(--puf
   transition: transform .6s cubic-bezier(.2, .8, .2, 1), opacity .45s;
 }
 .dock.on { transform: translate(-50%, 0); opacity: 1; }
-.dock::before {
-  content: ""; position: absolute; left: 0; top: 0; width: 18px; height: 18px;
-  border-left: 2px solid var(--pu); border-top: 2px solid var(--pu); pointer-events: none;
-  clip-path: polygon(0 12px, 12px 0, 18px 0, 0 18px);
+/* the chamfer cuts the border off; draw it back along both diagonals */
+.dock::before, .dock::after {
+  content: ""; position: absolute; width: 12px; height: 12px; pointer-events: none; z-index: 2;
 }
+.dock::before { left: 0; top: 0; background: linear-gradient(to bottom right, transparent calc(50% - .5px), var(--ln2) calc(50% - .5px), var(--ln2) calc(50% + 1px), transparent calc(50% + 1px)); }
+.dock::after { right: 0; bottom: 0; background: linear-gradient(to bottom right, transparent calc(50% - 1px), var(--ln2) calc(50% - 1px), var(--ln2) calc(50% + .5px), transparent calc(50% + .5px)); }
 .dock-top {
   flex: none; display: grid; place-items: center; width: 48px; color: var(--mu);
   border-right: 1px solid var(--ln2); transition: color .35s, background .35s;
