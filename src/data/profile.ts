@@ -67,6 +67,6 @@ export const stack = [
   { group: "BACKEND", items: ["FastAPI", "Node.js", "Supabase", "PostgreSQL", "Redis"] },
   { group: "FRONTEND", items: ["React", "Next.js", "Tailwind"] },
   { group: "OPS", items: ["Docker", "Git", "Linux"] },
-  { group: "SECURITY", items: ["Burp Suite", "nmap", "OSINT", "Recon", "Reversing"] },
+  { group: "SECURITY", items: ["Burp Suite", "Recon", "OSINT", "Reversing"] },
   { group: "AI", items: ["Claude", "Gemini", "ChatGPT", "DeepSeek"] },
 ];
