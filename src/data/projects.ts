@@ -287,6 +287,7 @@ const all: Project[] = [
     period: "Aug — Sep 2023",
     sort: 202309,
     tier: "featured",
+    scramble: true,
     summary: "Minimal desktop music player built around a very small RAM footprint.",
     bullets: [
       "Trimmed Electron runtime focused almost purely on audio extraction and conversion.",
