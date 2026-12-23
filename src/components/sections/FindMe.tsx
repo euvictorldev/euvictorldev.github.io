@@ -48,7 +48,7 @@ export default function FindMe() {
                 <div className="strip" aria-hidden>
                   {rs.length
                     ? rs.map((r, i) => (
-                        <span key={r.id} className={`sq ${sevClass(r.severity)}`} style={{ transitionDelay: `${i * 70}ms` }} />
+                        <span key={r.id} className={`sq ${sevClass(r.severity)}${r.resolution === "Duplicate" ? " dup" : ""}`} style={{ transitionDelay: `${i * 70}ms` }} />
                       ))
                     : [0, 1, 2].map((i) => <span key={i} className="sq e" />)}
                 </div>

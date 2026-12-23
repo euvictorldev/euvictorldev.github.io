@@ -32,6 +32,7 @@ const strings = {
     across: "reports em",
     targets: "alvos",
     vizHint: "Passe o mouse num quadrado para ver o achado.",
+    duplicates: "duplicados (listrados)",
     vizHintTouch: "Toque num quadrado para ver o achado.",
     platforms: "Plataformas de bug bounty",
     social: "Redes",
@@ -64,7 +65,7 @@ const strings = {
     labs: "labs",
     sev: { CRITICAL: "Crítica", HIGH: "Alta", MEDIUM: "Média", LOW: "Baixa" },
     sevPlural: { CRITICAL: "críticas", HIGH: "altas", MEDIUM: "médias", LOW: "baixas" },
-    res: { Accepted: "aceito", Resolved: "resolvido", Unresolved: "em aberto" },
+    res: { Accepted: "aceito", Resolved: "resolvido", Unresolved: "em aberto", Duplicate: "duplicado" },
   },
   en: {
     available: "available",
@@ -95,6 +96,7 @@ const strings = {
     across: "reports across",
     targets: "targets",
     vizHint: "Hover a square to see the finding.",
+    duplicates: "duplicates (striped)",
     vizHintTouch: "Tap a square to see the finding.",
     platforms: "Bug bounty platforms",
     social: "Social",
@@ -127,7 +129,7 @@ const strings = {
     labs: "labs",
     sev: { CRITICAL: "Critical", HIGH: "High", MEDIUM: "Medium", LOW: "Low" },
     sevPlural: { CRITICAL: "critical", HIGH: "high", MEDIUM: "medium", LOW: "low" },
-    res: { Accepted: "accepted", Resolved: "resolved", Unresolved: "unresolved" },
+    res: { Accepted: "accepted", Resolved: "resolved", Unresolved: "unresolved", Duplicate: "duplicate" },
   },
 };
 

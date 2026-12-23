@@ -16,9 +16,12 @@ export default function Vulnerabilities() {
   const [tip, setTip] = useState<Report | null>(null);
   const canHover = useCanHover();
 
+  const dups = reports.filter((r) => r.resolution === "Duplicate").length;
+
   const channels = [
     { name: "HackerOne", rows: reports.filter((r) => r.finding.platform === "HackerOne") },
     { name: "Bugcrowd", rows: reports.filter((r) => r.finding.platform === "Bugcrowd") },
+    { name: "Intigriti", rows: reports.filter((r) => r.finding.platform === "Intigriti") },
     { name: t.coordinated, rows: reports.filter((r) => !r.finding.platform) },
   ].filter((c) => c.rows.length);
 
@@ -69,7 +72,7 @@ export default function Vulnerabilities() {
                       <button
                         key={r.id}
                         type="button"
-                        className={`cell ${sevClass(r.severity)}${l === false ? " dim" : ""}${on ? " on" : ""}`}
+                        className={`cell ${sevClass(r.severity)}${r.resolution === "Duplicate" ? " dup" : ""}${l === false ? " dim" : ""}${on ? " on" : ""}`}
                         aria-label={`${r.finding.target}: ${t.sev[r.severity]} — ${label(r)}`}
                         onMouseEnter={() => enterCell(r)}
                         onFocus={() => enterCell(r)}
@@ -104,13 +107,20 @@ export default function Vulnerabilities() {
                   <b>{countBy(s)}</b>
                 </div>
               ))}
+              {dups > 0 && (
+                <div className="sevl-dup">
+                  <span className="sq dup" />
+                  <span>{t.duplicates}</span>
+                  <b>{dups}</b>
+                </div>
+              )}
             </div>
           </div>
 
           <p className="tip">
             {tip ? (
               <>
-                <b>{tip.finding.target}</b> · {t.sev[tip.severity]} · {label(tip)}
+                <b>{tip.finding.target}</b> · {t.sev[tip.severity]}{tip.resolution === "Duplicate" ? ` · ${t.res.Duplicate}` : ""} · {label(tip)}
               </>
             ) : (
               canHover ? t.vizHint : t.vizHintTouch
@@ -168,7 +178,7 @@ export default function Vulnerabilities() {
                             d.label
                           )}
                         </span>
-                        <span className={d.resolution === "Unresolved" ? "res open" : "res"}>{t.res[d.resolution]}</span>
+                        <span className={d.resolution === "Unresolved" ? "res open" : d.resolution === "Duplicate" ? "res dup" : "res"}>{t.res[d.resolution]}</span>
                       </li>
                     ))}
                   </ol>
