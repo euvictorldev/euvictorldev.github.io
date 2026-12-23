@@ -366,6 +366,9 @@ section.sec > .wrap { position: relative; z-index: 1; }
 
 /* scramble: the real text keeps the layout, the glyphs run on a layer above it */
 .scr-on { position: relative; -webkit-text-fill-color: transparent; }
+/* random glyphs can be wider than the real word: on one line, let them
+   run a little past the edge instead of wrapping onto a hidden line */
+.scr-1 > .scr-layer { white-space: nowrap; overflow: visible; }
 .scr-layer {
   position: absolute; left: 0; top: 0; width: 100%; height: 100%;
   overflow: hidden; pointer-events: none;

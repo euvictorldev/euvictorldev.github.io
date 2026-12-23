@@ -10,7 +10,15 @@ const held = new WeakMap<HTMLElement, { layer: HTMLSpanElement; final: string }>
 const noise = (text: string) =>
   [...text].map((c) => (c === " " ? c : GLYPHS[Math.floor(Math.random() * GLYPHS.length)])).join("");
 
+/** One line of text? Then the glyph layer must never wrap (see .scr-1). */
+function singleLine(el: HTMLElement) {
+  if (el.getClientRects().length > 1) return false;
+  const lh = parseFloat(getComputedStyle(el).lineHeight) || parseFloat(getComputedStyle(el).fontSize) * 1.3;
+  return el.getBoundingClientRect().height < lh * 1.5;
+}
+
 function makeLayer(el: HTMLElement) {
+  el.classList.toggle("scr-1", singleLine(el));
   const layer = document.createElement("span");
   layer.className = "scr-layer";
   layer.setAttribute("aria-hidden", "true");
@@ -62,7 +70,7 @@ export function scramble(el: HTMLElement | null) {
     if (frame >= total || !el.isConnected) {
       window.clearInterval(id);
       layer.remove();
-      el.classList.remove("scr-on");
+      el.classList.remove("scr-on", "scr-1");
       running.delete(el);
     }
   }, step);
